@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
-import {AmazonUI} from '../../pages/AmazonUI.js';
-import {CoffeeMugUI} from '../../pages/CoffeeMug.js';
+                    import {AmazonUI} from '../pages/AmazonUI.js';
+import {CoffeeMugUI} from '../pages/CoffeeMug.js';
 import {AddToCardUI} from '../../pages/AddToCard.js';
 import {ShoppingCardUI} from '../../pages/AmazonShoppingCart.js';
 import {PaymentUI} from '../../pages/Payment.js';
@@ -38,3 +38,10 @@ const booleanResult = await amazonUI.verifyHeadlinesTabsPresent(expectedTabs);
 expect(booleanResult).toBe(true);
 })
 
+test('Verify Role Base locator ', async ({page}) => {
+const amazonUI = new AmazonUI(page);
+await amazonUI.goto()
+//amazonUI.gettestOfLocator();
+amazonUI.clickOnContinueShoppingButton();
+amazonUI.getLocatorText();
+})

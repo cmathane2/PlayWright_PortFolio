@@ -7,8 +7,19 @@ test('LoginPage Test', async ({page}) => {
     // Navigate to the login page
     await Login.goto();
     // Perform the login action
-    await Login.LoginPage('CHETAN','mathane');
+    await Login.LoginPage(
+        requireEnv('DEMO_BLAZE_USERNAME'),
+        requireEnv('DEMO_BLAZE_PASSWORD')
+    );
     // Add assertions to verify successful login, e.g., check for a specific element on the homepage
    await expect(page).toHaveURL('https://www.demoblaze.com'); // Adjust URL as needed
   //  await expect(page.locator('h2')).toContainText('Welcome'); // Example assertion, adjust as needed
 })
+
+function requireEnv(name) {
+    const value = process.env[name];
+    if (!value) {
+        throw new Error(`Missing required environment variable: ${name}`);
+    }
+    return value;
+}

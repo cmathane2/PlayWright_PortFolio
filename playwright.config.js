@@ -2,6 +2,29 @@
 import { defineConfig, devices } from '@playwright/test';
 // ...existing code...
 import { resourceLimits } from 'worker_threads';
+import { existsSync, readFileSync } from 'node:fs';
+
+if (existsSync('.env')) {
+  if (typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile('.env');
+  } else {
+    // Fallback for Node.js versions older than 20.12.
+    for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
+      const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+      if (!match) continue;
+
+      const [, key, rawValue] = match;
+      let value = rawValue;
+      if ((value.startsWith('"') && value.endsWith('"')) ||
+          (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+      if (process.env[key] === undefined) {
+        process.env[key] = value;
+      }
+    }
+  }
+}
 
 /**
  * Read environment variables from file.
@@ -16,7 +39,14 @@ import { resourceLimits } from 'worker_threads';
  */
 export default defineConfig({
   testDir: './tests',
-  testMatch: ['**/*.spec.js', '**/*.test.js', '**/*Test.js'],
+
+  testMatch: [
+  '**/*.spec.ts',
+  '**/*.spec.js',
+  '**/*.test.ts',
+  '**/*.test.js',
+  '**/*Test.js'
+],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -45,6 +75,7 @@ export default defineConfig({
      screenshot: "on",
      video: "on"
   },
+
 
   /* Configure projects for major browsers */
   projects: [
@@ -94,4 +125,3 @@ export default defineConfig({
 // @ts-ignore
   ],
 });
-

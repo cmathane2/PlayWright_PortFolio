@@ -59,5 +59,20 @@ export class AmazonUI{
     return true;
 }
 
+async gettestOfLocator() {
+    const locator = this.page.getByRole('link', { name: 'Mobiles' });
+    locator.click();
+}
 
+async getLocatorText() {
+    const locator = this.page.getByRole('link', { name: 'Mobiles' });
+    const text = await locator.textContent();
+    console.log('Text of the locator:', text);
+    return text;
+}
+
+async clickOnContinueShoppingButton() {
+    const continueButton = this.page.getByRole('button', { name: 'Continue Shopping' });
+    await continueButton.click();
+}
 }
