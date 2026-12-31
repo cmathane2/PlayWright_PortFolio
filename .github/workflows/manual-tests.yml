@@ -30,17 +30,34 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Validate SauceDemo credentials
+      - name: Validate required test credentials
         env:
+          DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
+          DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
+          FACEBOOK_EMAIL: ${{ secrets.FACEBOOK_EMAIL }}
+          FACEBOOK_PASSWORD: ${{ secrets.FACEBOOK_PASSWORD }}
         run: |
-          if [ -z "$SAUCEDEMO_STANDARD_USERNAME" ] || [ -z "$SAUCEDEMO_STANDARD_PASSWORD" ]; then
-            echo "::error::Add SAUCEDEMO_STANDARD_USERNAME and SAUCEDEMO_STANDARD_PASSWORD in repository Actions secrets."
+          missing=()
+          for name in DEMO_BLAZE_USERNAME DEMO_BLAZE_PASSWORD SAUCEDEMO_STANDARD_USERNAME SAUCEDEMO_STANDARD_PASSWORD FACEBOOK_EMAIL FACEBOOK_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Add these repository Actions secrets: ${missing[*]}"
             exit 1
           fi
 
       - name: Run Playwright tests
+        env:
+          DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
+          DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
+          SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
+          SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
+          FACEBOOK_EMAIL: ${{ secrets.FACEBOOK_EMAIL }}
+          FACEBOOK_PASSWORD: ${{ secrets.FACEBOOK_PASSWORD }}
         run: npx playwright test
 
       - name: Run SauceDemo Cucumber scenarios
