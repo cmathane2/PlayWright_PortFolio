@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {LoginPageUi} from '../pages/loginpageUi.js'; // Adjust the import path as necessary
+import {LoginPageUi} from '../Website/DemoBlaze_pages/loginpageUi.js';
 
 test('LoginPage Test', async ({page}) => {
     // Create an instance of the LoginPage class

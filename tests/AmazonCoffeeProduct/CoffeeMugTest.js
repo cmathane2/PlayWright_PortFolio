@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
-                    import {AmazonUI} from '../pages/AmazonUI.js';
-import {CoffeeMugUI} from '../pages/CoffeeMug.js';
-import {AddToCardUI} from '../../pages/AddToCard.js';
-import {ShoppingCardUI} from '../../pages/AmazonShoppingCart.js';
-import {PaymentUI} from '../../pages/Payment.js';
-import {ProceedToBuyUI} from '../../pages/ProceedToBuy.js';
+import {AmazonUI} from '../../Website/DemoBlaze_pages/AmazonUI.js';
+import {CoffeeMugUI} from '../../Website/DemoBlaze_pages/CoffeeMug.js';
+import {AddToCardUI} from '../../Website/DemoBlaze_pages/AddToCard.js';
+import {ShoppingCardUI} from '../../Website/DemoBlaze_pages/AmazonShoppingCart.js';
+import {PaymentUI} from '../../Website/DemoBlaze_pages/Payment.js';
+import {ProceedToBuyUI} from '../../Website/DemoBlaze_pages/ProceedToBuy.js';
 
 test('CoffeeMug Test', async ({page}) => {  
      const amazonUI = new AmazonUI(page);
@@ -22,7 +22,7 @@ test('CoffeeMug Test', async ({page}) => {
     const addToCardUI = new AddToCardUI(page1);
     
     await addToCardUI.ClickOnAddToCartButton();
-    const amazonShoppingCartUI = new ShoppingCardUI(productPage);
+    const amazonShoppingCartUI = new ShoppingCardUI(page1);
     await proceedToBuyUI.ClickOnProceedToBuyButton();
     await paymentUI.clickOnCashONDelivery();
 
