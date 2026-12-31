@@ -15,7 +15,7 @@ console.log('Page title is:',titleofpage);
 await page.close();
 });
 */
-test ('LoginPage' , async ({page})=>{
+test ('LoginPage @facebook-credentials' , async ({page})=>{
 await page.goto('https://www.facebook.com/');
 const titleofpage =await page.title();
 await expect(page).toHaveTitle(titleofpage) ;

@@ -36,11 +36,9 @@ jobs:
           DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
-          FACEBOOK_EMAIL: ${{ secrets.FACEBOOK_EMAIL }}
-          FACEBOOK_PASSWORD: ${{ secrets.FACEBOOK_PASSWORD }}
         run: |
           missing=()
-          for name in DEMO_BLAZE_USERNAME DEMO_BLAZE_PASSWORD SAUCEDEMO_STANDARD_USERNAME SAUCEDEMO_STANDARD_PASSWORD FACEBOOK_EMAIL FACEBOOK_PASSWORD; do
+          for name in DEMO_BLAZE_USERNAME DEMO_BLAZE_PASSWORD SAUCEDEMO_STANDARD_USERNAME SAUCEDEMO_STANDARD_PASSWORD; do
             if [ -z "${!name}" ]; then
               missing+=("$name")
             fi
@@ -56,9 +54,7 @@ jobs:
           DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
-          FACEBOOK_EMAIL: ${{ secrets.FACEBOOK_EMAIL }}
-          FACEBOOK_PASSWORD: ${{ secrets.FACEBOOK_PASSWORD }}
-        run: npx playwright test
+        run: npx playwright test --grep-invert @facebook-credentials
 
       - name: Run SauceDemo Cucumber scenarios
         env:
