@@ -1,4 +1,4 @@
-@smoke
+@sauce-demo
 Feature: SauceDemo purchase
   As a customer
   I want to purchase the first listed product
