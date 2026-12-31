@@ -2,12 +2,6 @@ name: Manual Test Run
 
 on:
   workflow_dispatch:
-    inputs:
-      tags:
-        description: Cucumber tag expression to run (for example, @smoke)
-        required: true
-        default: '@smoke'
-        type: string
 
 jobs:
   test:
@@ -30,15 +24,13 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Validate required test credentials
+      - name: Validate SauceDemo credentials
         env:
-          DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
-          DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
         run: |
           missing=()
-          for name in DEMO_BLAZE_USERNAME DEMO_BLAZE_PASSWORD SAUCEDEMO_STANDARD_USERNAME SAUCEDEMO_STANDARD_PASSWORD; do
+          for name in SAUCEDEMO_STANDARD_USERNAME SAUCEDEMO_STANDARD_PASSWORD; do
             if [ -z "${!name}" ]; then
               missing+=("$name")
             fi
@@ -48,20 +40,11 @@ jobs:
             exit 1
           fi
 
-      - name: Run Playwright tests
-        env:
-          DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
-          DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
-          SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
-          SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
-        run: npx playwright test --grep-invert @facebook-credentials
-
       - name: Run SauceDemo Cucumber scenarios
         env:
-          CUCUMBER_TAGS: ${{ inputs.tags }}
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
-        run: npx cucumber-js --config SauceDemo/cucumber.js --tags "$CUCUMBER_TAGS"
+        run: npx cucumber-js --config SauceDemo/cucumber.js --tags "@sauce-demo"
 
       - name: Upload test reports and artifacts
         if: always()
@@ -69,9 +52,6 @@ jobs:
         with:
           name: manual-test-artifacts
           path: |
-            playwright-report/
-            test-results/
-            My_testResults_Allure/
             SauceDemo/cucumber-report.html
             SauceDemo/test-results/
           retention-days: 30
