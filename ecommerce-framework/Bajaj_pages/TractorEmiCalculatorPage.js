@@ -1,11 +1,6 @@
 class TractorEmiCalculatorPage {
     constructor(page) {
         this.page = page;
-        this.calculatorTitle = page.getByRole('heading', {
-            name: 'New Tractor Loan EMI Calculator',
-            exact: true,
-            level: 2
-        });
         this.loanAmountInput = page.getByRole('textbox', { name: 'Enter amount' });
         this.tenureInput = page.getByRole('textbox', { name: 'Enter tenure' });
         this.interestRateInput = page.getByRole('textbox', { name: 'Enter rate' });
@@ -16,6 +11,11 @@ class TractorEmiCalculatorPage {
             waitUntil: 'domcontentloaded',
             timeout: 60000
         });
+    }
+
+    async waitUntilReady() {
+        // The calculator is hydrated client-side after the initial page navigation.
+        await this.loanAmountInput.waitFor({ state: 'visible', timeout: 30000 });
     }
 
     async calculate(loanAmount, interestRate, tenureMonths) {

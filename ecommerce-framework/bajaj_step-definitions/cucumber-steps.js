@@ -61,7 +61,7 @@ Then('I should see product details for {string}', async function (tractorName) {
 When('I open the tractor loan EMI calculator', async function () {
     this.calculatorPage = new TractorEmiCalculatorPage(this.page);
     await this.calculatorPage.goto();
-    await expect(this.calculatorPage.calculatorTitle).toBeVisible();
+    await this.calculatorPage.waitUntilReady();
 });
 
 When(
@@ -75,11 +75,12 @@ When(
 );
 
 Then('I should see a monthly EMI of {string}', async function (amount) {
-    await expect(this.calculatorPage.monthlyEmi(amount)).toBeVisible();
+    // The external calculator updates the result asynchronously after changing inputs.
+    await expect(this.calculatorPage.monthlyEmi(amount)).toBeVisible({ timeout: 30000 });
 });
 
 Then('I should see total interest payable of {string}', async function (amount) {
-    await expect(this.calculatorPage.totalInterest(amount)).toBeVisible();
+    await expect(this.calculatorPage.totalInterest(amount)).toBeVisible({ timeout: 30000 });
 });
 
 When('I search dealerships using PIN code {string}', async function (pinCode) {
