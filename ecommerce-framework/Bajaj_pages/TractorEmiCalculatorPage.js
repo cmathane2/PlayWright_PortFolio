@@ -4,6 +4,12 @@ class TractorEmiCalculatorPage {
         this.loanAmountInput = page.getByRole('textbox', { name: 'Enter amount' });
         this.tenureInput = page.getByRole('textbox', { name: 'Enter tenure' });
         this.interestRateInput = page.getByRole('textbox', { name: 'Enter rate' });
+        this.monthlyEmiResult = page.getByText(
+            new RegExp('Instalment\\s*\\u20b9[\\d,]+')
+        );
+        this.totalInterestResult = page.getByText(
+            new RegExp('Total interest payable\\s*\\u20b9[\\d,]+')
+        );
     }
 
     async goto() {
@@ -27,12 +33,12 @@ class TractorEmiCalculatorPage {
         await this.interestRateInput.press('Tab');
     }
 
-    monthlyEmi(amount) {
-        return this.page.getByText(this.currencyPattern(amount));
+    async monthlyEmiAmount() {
+        return this.readCurrencyAmount(this.monthlyEmiResult);
     }
 
-    totalInterest(amount) {
-        return this.page.getByText(this.currencyPattern(amount));
+    async totalInterestAmount() {
+        return this.readCurrencyAmount(this.totalInterestResult);
     }
 
     calculationTerm(interestRate, tenureMonths) {
@@ -42,9 +48,15 @@ class TractorEmiCalculatorPage {
         );
     }
 
-    currencyPattern(amount) {
-        const formattedAmount = Number(amount).toLocaleString('en-IN');
-        return new RegExp(`\\u20b9\\s*${formattedAmount}`);
+    async readCurrencyAmount(result) {
+        await result.waitFor({ state: 'visible', timeout: 30000 });
+        const text = await result.innerText();
+        const match = text.match(/₹\s*([\d,]+(?:\.\d+)?)/);
+        if (!match) {
+            throw new Error(`Could not read a currency amount from calculator result: "${text}".`);
+        }
+
+        return Number(match[1].replace(/,/g, ''));
     }
 }
 

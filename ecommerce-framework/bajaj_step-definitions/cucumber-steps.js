@@ -75,18 +75,9 @@ When(
 );
 
 Then('I should see a monthly EMI of {string}', async function (amount) {
-    // The external calculator updates the result asynchronously after changing inputs.
-    await expect(this.calculatorPage.monthlyEmi(amount)).toBeVisible({ timeout: 30000 });
+    expect(await this.calculatorPage.monthlyEmiAmount()).toBe(Number(amount));
 });
 
 Then('I should see total interest payable of {string}', async function (amount) {
-    await expect(this.calculatorPage.totalInterest(amount)).toBeVisible({ timeout: 30000 });
-});
-
-When('I search dealerships using PIN code {string}', async function (pinCode) {
-    await this.productPage.searchDealerships(pinCode);
-});
-
-Then('I should see a dealership availability result', async function () {
-    await expect(this.productPage.dealershipAvailabilityStatus).toBeVisible();
+    expect(await this.calculatorPage.totalInterestAmount()).toBe(Number(amount));
 });

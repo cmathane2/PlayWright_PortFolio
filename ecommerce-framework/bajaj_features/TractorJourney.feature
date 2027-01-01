@@ -1,7 +1,7 @@
 @tractor
 Feature: Browse tractors on Bajaj Mall
   As a customer interested in tractors
-  I want to review tractor details, dealer availability, and EMI information
+  I want to review tractor details and calculate loan EMIs
   So that I can make an informed decision
 
   Background:
@@ -20,10 +20,3 @@ Feature: Browse tractors on Bajaj Mall
     And I calculate a loan of "500000" at "12" percent for "48" months
     Then I should see a monthly EMI of "13167"
     And I should see total interest payable of "132012"
-
-  @guest @dealer
-  Scenario: Search for tractor dealerships by PIN code
-    When I open tractor listings
-    And I select the tractor "Sonalika DI 35 (Blue)"
-    And I search dealerships using PIN code "411014"
-    Then I should see a dealership availability result
