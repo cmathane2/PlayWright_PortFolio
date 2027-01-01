@@ -2,6 +2,15 @@ name: Manual Test Run
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Cucumber tag to run
+        required: true
+        type: choice
+        options:
+          - '@sauce-demo'
+          - '@tractor'
+        default: '@sauce-demo'
 
 jobs:
   test:
@@ -25,6 +34,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Validate SauceDemo credentials
+        if: inputs.tag == '@sauce-demo'
         env:
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
@@ -41,10 +51,15 @@ jobs:
           fi
 
       - name: Run SauceDemo Cucumber scenarios
+        if: inputs.tag == '@sauce-demo'
         env:
           SAUCEDEMO_STANDARD_USERNAME: ${{ secrets.SAUCEDEMO_STANDARD_USERNAME }}
           SAUCEDEMO_STANDARD_PASSWORD: ${{ secrets.SAUCEDEMO_STANDARD_PASSWORD }}
         run: npx cucumber-js --config SauceDemo/cucumber.js --tags "@sauce-demo"
+
+      - name: Run TractorJourney Cucumber scenarios
+        if: inputs.tag == '@tractor'
+        run: npx cucumber-js --config cucumber.js --tags "@tractor"
 
       - name: Upload test reports and artifacts
         if: always()
@@ -54,5 +69,6 @@ jobs:
           path: |
             SauceDemo/cucumber-report.html
             SauceDemo/test-results/
+            cucumber-report.html
           retention-days: 30
           if-no-files-found: warn

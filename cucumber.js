@@ -1,23 +1,14 @@
 module.exports = {
     default: {
         tags: process.env.npm_config_TAGS || "",
-        formatOptions: {
-            snippetInterface: "async-await"
-        },
-        paths: [
-            "ecommerce-framework/features/*.feature"
-        ],
+        paths: ["ecommerce-framework/bajaj_features/TractorJourney.feature"],
         require: [
-            "ecommerce-framework/step-definitions/*.js",
-            "ecommerce-framework/support/*.js"
-        ],
-        requireModule: [
-            "ts-node/register"
+            "ecommerce-framework/bajaj_step-definitions/cucumber-steps.js"
         ],
         format: [
-            "@cucumber/pretty-formatter",
+            "progress",
             "html:cucumber-report.html"
         ],
-        parallel: 2
+        parallel: 1
     }
 };

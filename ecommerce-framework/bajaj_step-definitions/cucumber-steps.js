@@ -1,159 +1,91 @@
-const { Given, When, Then, Before, After } = require('@cucumber/cucumber');
-const { chromium } = require('playwright');
-const { expect } = require('@playwright/test');
+const {
+    After,
+    Before,
+    Given,
+    When,
+    Then,
+    setDefaultTimeout
+} = require('@cucumber/cucumber');
+const { chromium, expect } = require('@playwright/test');
+const HomePage = require('../Bajaj_pages/HomePage');
+const PLPPage = require('../Bajaj_pages/PLPPage');
+const ProductPage = require('../Bajaj_pages/ProductPage');
+const TractorEmiCalculatorPage = require('../Bajaj_pages/TractorEmiCalculatorPage');
 
-let browser;
-let context;
-let page;
+setDefaultTimeout(60000);
 
-// Hooks
-Before(async function() {
-    browser = await chromium.launch({ headless: false });
-    context = await browser.newContext();
-    page = await context.newPage();
-    this.page = page;
+Before(async function () {
+    this.browser = await chromium.launch({
+        headless: process.env.CI === 'true' || process.env.HEADED !== 'true'
+    });
+    this.context = await this.browser.newContext();
+    this.page = await this.context.newPage();
 });
 
-After(async function() {
-    await context.close();
-    await browser.close();
-});
-
-// Background steps
-Given('I am on the Bajaj Mall homepage', async function() {
-    await page.goto('https://www.bajajmall.in/emi-store/');
-});
-
-// Authentication steps
-Given('I am logged in with following credentials', async function(dataTable) {
-    const credentials = dataTable.hashes()[0];
-    await page.click('a[data-testid="login-btn"]');
-    await page.fill('#username', credentials.username);
-    await page.fill('#password', credentials.password);
-    await page.click('#login-submit');
-});
-
-Given('I am logged in as a registered user', async function() {
-    await page.click('a[data-testid="login-btn"]');
-    await page.fill('#username', 'testuser@example.com');
-    await page.fill('#password', 'password123');
-    await page.click('#login-submit');
-});
-
-// Search and listing steps
-When('I search for {string} in the search bar', async function(searchTerm) {
-    await page.fill('input[placeholder="Search for products"]', searchTerm);
-    await page.keyboard.press('Enter');
-});
-
-Then('I should see tractor listings in the results', async function() {
-    const products = await page.$$('.product-list-item');
-    expect(products.length).toBeGreaterThan(0);
-});
-
-When('I select the first tractor from results', async function() {
-    await page.click('.product-list-item >> nth=0');
-});
-
-Then('I should see detailed product information', async function() {
-    await expect(page.locator('.product-details')).toBeVisible();
-});
-
-// Cart steps
-When('I add the tractor to cart', async function() {
-    await page.click('button[data-testid="add-to-cart-btn"]');
-});
-
-Then('the tractor should be added to my cart', async function() {
-    await page.click('a[data-testid="cart-btn"]');
-    const cartItems = await page.$$('.cart-item');
-    expect(cartItems.length).toBeGreaterThan(0);
-});
-
-When('I proceed to checkout', async function() {
-    await page.click('button[data-testid="checkout-btn"]');
-});
-
-Then('I should be able to complete the purchase', async function() {
-    await expect(page.locator('.checkout-confirmation')).toBeVisible();
-});
-
-// Wishlist steps
-When('I click on add to wishlist button', async function() {
-    await page.click('button[data-testid="wishlist-btn"]');
-});
-
-Then('the tractor should be saved in my wishlist', async function() {
-    await expect(page.locator('.wishlist-confirmation')).toBeVisible();
-});
-
-// Compare steps
-When('I select two tractors for comparison', async function(dataTable) {
-    const tractors = dataTable.hashes();
-    // Implementation for selecting tractors
-});
-
-When('I click on compare button', async function() {
-    await page.click('button[data-testid="compare-btn"]');
-});
-
-Then('I should see the comparison table', async function() {
-    await expect(page.locator('.comparison-table')).toBeVisible();
-});
-
-Then('the comparison should show following details', async function(dataTable) {
-    const features = dataTable.hashes();
-    for (const feature of features) {
-        await expect(page.locator(`.comparison-table .${feature.Feature.toLowerCase()}`)).toBeVisible();
+After(async function () {
+    try {
+        if (this.context) {
+            await this.context.close();
+        }
+    } finally {
+        if (this.browser) {
+            await this.browser.close();
+        }
     }
 });
 
-// Filter steps
-When('I apply price filter from {string} to {string}', async function(minPrice, maxPrice) {
-    await page.fill('#min-price', minPrice);
-    await page.fill('#max-price', maxPrice);
-    await page.click('button[data-testid="apply-filter"]');
+Given('I am on the Bajaj Mall homepage', async function () {
+    this.homePage = new HomePage(this.page);
+    await this.homePage.goto();
 });
 
-Then('I should see tractors within the selected price range', async function() {
-    // Implementation for price range verification
+When('I open tractor listings', async function () {
+    this.plpPage = new PLPPage(this.page);
+    await this.plpPage.goto();
 });
 
-// Sort steps
-When('I sort tractors by price {string} to {string}', async function(from, to) {
-    await page.selectOption('select[data-testid="sort-select"]', `price-${from}-${to}`);
+Then('I should see tractor listings', async function () {
+    await expect(this.plpPage.listingTitle).toBeVisible();
+    await expect(this.plpPage.pricingComparisonTable).toBeVisible();
 });
 
-// EMI steps
-When('I select a tractor with price above {int}', async function(price) {
-    // Implementation for selecting tractor above price
+When('I select the tractor {string}', async function (tractorName) {
+    await this.plpPage.selectTractor(tractorName);
+    this.productPage = new ProductPage(this.page);
 });
 
-When('I check available EMI options', async function() {
-    await page.click('button[data-testid="emi-options"]');
+Then('I should see product details for {string}', async function (tractorName) {
+    await expect(this.productPage.productTitle).toHaveText(tractorName);
 });
 
-Then('I should see various EMI tenure options', async function() {
-    await expect(page.locator('.emi-tenures')).toBeVisible();
+When('I open the tractor loan EMI calculator', async function () {
+    this.calculatorPage = new TractorEmiCalculatorPage(this.page);
+    await this.calculatorPage.goto();
+    await expect(this.calculatorPage.calculatorTitle).toBeVisible();
 });
 
-// Enquiry steps
-When('I click on {string} button', async function(buttonText) {
-    await page.click(`button:text("${buttonText}")`);
+When(
+    'I calculate a loan of {string} at {string} percent for {string} months',
+    async function (loanAmount, interestRate, tenureMonths) {
+        await this.calculatorPage.calculate(loanAmount, interestRate, tenureMonths);
+        await expect(
+            this.calculatorPage.calculationTerm(interestRate, tenureMonths)
+        ).toBeVisible();
+    }
+);
+
+Then('I should see a monthly EMI of {string}', async function (amount) {
+    await expect(this.calculatorPage.monthlyEmi(amount)).toBeVisible();
 });
 
-When('I fill in the enquiry form with following details', async function(dataTable) {
-    const formData = dataTable.hashes()[0];
-    await page.fill('#name', formData.Name);
-    await page.fill('#mobile', formData.Mobile);
-    await page.fill('#email', formData.Email);
-    await page.fill('#location', formData.Location);
+Then('I should see total interest payable of {string}', async function (amount) {
+    await expect(this.calculatorPage.totalInterest(amount)).toBeVisible();
 });
 
-When('I submit the enquiry form', async function() {
-    await page.click('button[type="submit"]');
+When('I search dealerships using PIN code {string}', async function (pinCode) {
+    await this.productPage.searchDealerships(pinCode);
 });
 
-Then('I should see enquiry confirmation message', async function() {
-    await expect(page.locator('.enquiry-confirmation')).toBeVisible();
+Then('I should see a dealership availability result', async function () {
+    await expect(this.productPage.dealershipAvailabilityStatus).toBeVisible();
 });

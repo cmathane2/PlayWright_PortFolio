@@ -1,16 +1,35 @@
 class PLPPage {
     constructor(page) {
         this.page = page;
-        this.productList = 'div[data-testid="product-list"]';
-        this.productItem = 'div[data-testid="product-item"]';
+        this.listingTitle = page.getByRole('heading', {
+            name: 'Tractors',
+            exact: true
+        });
+        this.pricingComparisonTable = page.getByRole('table', {
+            name: 'Pricing comparison table'
+        });
+        this.tractorPaths = {
+            'Sonalika DI 35 (Blue)': '/bmall/sonalika-di-35-blue/p/84126'
+        };
     }
 
     async goto() {
-        await this.page.goto('https://www.bajajmall.in/emi-store/products');
+        await this.page.goto('https://www.bajajfinserv.in/bmall/tractors', {
+            waitUntil: 'domcontentloaded',
+            timeout: 60000
+        });
     }
 
-    async getProducts() {
-        return await this.page.$$(this.productItem);
+    async selectTractor(name) {
+        const path = this.tractorPaths[name];
+        if (!path) {
+            throw new Error(`No product details page is configured for "${name}".`);
+        }
+
+        await this.page.goto(`https://www.bajajfinserv.in${path}`, {
+            waitUntil: 'domcontentloaded',
+            timeout: 60000
+        });
     }
 }
 
