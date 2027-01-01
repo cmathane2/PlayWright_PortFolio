@@ -3,8 +3,8 @@ class ProductPage {
         this.page = page;
         this.addToCartButtons = page.getByRole('button', { name: 'Add to cart' });
         this.cartButton = page.getByRole('button', { name: /^Cart(?:,|$)/ });
-        this.productSort = page.getByRole('combobox', { name: 'Product Sort' });
-        this.productTitles = page.getByRole('link');
+        this.productSort = page.getByRole('combobox', { name: 'Sort products' });
+        this.productTitles = page.getByRole('button', { name: /^View details for / });
     }
 
     async addFirstProductToCart() {
@@ -20,7 +20,8 @@ class ProductPage {
     }
 
     async getProductTitles() {
-        return this.productTitles.allTextContents();
+        const titles = await this.productTitles.allTextContents();
+        return titles.map((title) => title.trim()).filter(Boolean);
     }
 
     async openCart() {

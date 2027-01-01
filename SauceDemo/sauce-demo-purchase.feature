@@ -31,7 +31,7 @@ Feature: SauceDemo purchase
   Scenario: Verify titles of the fourth through sixth products
     Given I open the SauceDemo login page
     When I log in with the configured SauceDemo credentials
-    Then I should see the product titles "Sauce Labs Fleece Jacket", "Sauce Labs Onesie", and "Test.allTheThings() T-Shirt"
+    Then I should see the product titles "Sauce Labs Fleece Jacket", "Sauce Labs Onesie", and "Test.allTheThings() T-Shirt (Red)"
 
   Scenario: Verify products can be sorted from A to Z
     Given I open the SauceDemo login page
@@ -43,14 +43,14 @@ Feature: SauceDemo purchase
       | Sauce Labs Bolt T-Shirt         |
       | Sauce Labs Fleece Jacket        |
       | Sauce Labs Onesie               |
-      | Test.allTheThings() T-Shirt     |
+      | Test.allTheThings() T-Shirt (Red) |
 
   Scenario: Verify products can be sorted from Z to A
     Given I open the SauceDemo login page
     When I log in with the configured SauceDemo credentials
     And I sort products by "Name (Z to A)"
     Then the products should be displayed in this order
-      | Test.allTheThings() T-Shirt     |
+      | Test.allTheThings() T-Shirt (Red) |
       | Sauce Labs Onesie               |
       | Sauce Labs Fleece Jacket        |
       | Sauce Labs Bolt T-Shirt         |

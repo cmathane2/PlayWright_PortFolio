@@ -21,7 +21,7 @@ Before(async function () {
     this.artifactDirectory = path.join(__dirname, '..', 'test-results');
     mkdirSync(path.join(this.artifactDirectory, 'screenshots'), { recursive: true });
     mkdirSync(path.join(this.artifactDirectory, 'traces'), { recursive: true });
-    this.browser = await chromium.launch({ headless: true });
+    this.browser = await chromium.launch({ headless: process.env.HEADED !== 'true' });
     this.page = await this.browser.newPage();
     await this.page.context().tracing.start({
         screenshots: true,
@@ -90,9 +90,9 @@ When('I sort products by {string}', async function (sortOrder) {
 });
 
 Then('I should see the product titles {string}, {string}, and {string}', async function (first, second, third) {
-    await expect(this.page.getByRole('link', { name: first, exact: true })).toBeVisible();
-    await expect(this.page.getByRole('link', { name: second, exact: true })).toBeVisible();
-    await expect(this.page.getByRole('link', { name: third, exact: true })).toBeVisible();
+    await expect(this.page.getByRole('button', { name: `View details for ${first}`, exact: true }).last()).toBeVisible();
+    await expect(this.page.getByRole('button', { name: `View details for ${second}`, exact: true }).last()).toBeVisible();
+    await expect(this.page.getByRole('button', { name: `View details for ${third}`, exact: true }).last()).toBeVisible();
 });
 
 Then('the products should be displayed in this order', async function (dataTable) {
@@ -100,7 +100,10 @@ Then('the products should be displayed in this order', async function (dataTable
 });
 
 Then('I should see {string} in the cart', async function (productName) {
-    await expect(this.page.getByRole('button', { name: `View details for ${productName}` })).toBeVisible();
+    await expect(this.page.getByRole('button', {
+        name: `View details for ${productName}`,
+        exact: true
+    }).last()).toBeVisible();
 });
 
 When('I proceed to checkout', async function () {
