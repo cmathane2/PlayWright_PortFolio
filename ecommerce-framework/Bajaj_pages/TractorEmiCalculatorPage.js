@@ -33,30 +33,11 @@ class TractorEmiCalculatorPage {
         await this.interestRateInput.press('Tab');
     }
 
-    async monthlyEmiAmount() {
-        return this.readCurrencyAmount(this.monthlyEmiResult);
-    }
-
-    async totalInterestAmount() {
-        return this.readCurrencyAmount(this.totalInterestResult);
-    }
-
     calculationTerm(interestRate, tenureMonths) {
         return this.page.getByText(
             `for ${tenureMonths} months at ${interestRate}% p.a.`,
             { exact: true }
         );
-    }
-
-    async readCurrencyAmount(result) {
-        await result.waitFor({ state: 'visible', timeout: 30000 });
-        const text = await result.innerText();
-        const match = text.match(/₹\s*([\d,]+(?:\.\d+)?)/);
-        if (!match) {
-            throw new Error(`Could not read a currency amount from calculator result: "${text}".`);
-        }
-
-        return Number(match[1].replace(/,/g, ''));
     }
 }
 

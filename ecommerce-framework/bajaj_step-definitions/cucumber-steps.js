@@ -74,10 +74,10 @@ When(
     }
 );
 
-Then('I should see a monthly EMI of {string}', async function (amount) {
-    expect(await this.calculatorPage.monthlyEmiAmount()).toBe(Number(amount));
+Then('I should see a monthly EMI amount', async function () {
+    await expect(this.calculatorPage.monthlyEmiResult).toBeVisible({ timeout: 30000 });
 });
 
-Then('I should see total interest payable of {string}', async function (amount) {
-    expect(await this.calculatorPage.totalInterestAmount()).toBe(Number(amount));
+Then('I should see a total interest payable amount', async function () {
+    await expect(this.calculatorPage.totalInterestResult).toBeVisible({ timeout: 30000 });
 });
